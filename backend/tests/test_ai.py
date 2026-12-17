@@ -3,12 +3,23 @@ from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any
 
+import httpx2
+import openai
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from financepro.ai import privacy, service
-from financepro.ai.classifier import UNKNOWN, Answer, AnthropicClassifier, Item, Result, parse, schema
+from financepro.ai.classifier import (
+    UNKNOWN,
+    AiUnavailableError,
+    Answer,
+    ChatClassifier,
+    Item,
+    Result,
+    parse,
+    schema,
+)
 from financepro.categories.taxonomy import SLUGS
 from financepro.settings import get_settings
 from tests.conftest import AiSwitch
@@ -25,7 +36,7 @@ class FakeClassifier:
 
     answers: dict[str, str] = field(default_factory=lambda: dict(KNOWN))
     tokens: int = 1_000
-    model: str = "claude-haiku-5-5"
+    model: str = "gemini-4-hydrogen"
     calls: list[list[Item]] = field(default_factory=list)
 
     def classify(self, items: list[Item]) -> Result:
@@ -239,36 +250,63 @@ class TestTheAnswer:
         assert parse("not json", {1}) == {}
 
 
-def _response(stop_reason: str, text: str) -> SimpleNamespace:
-    usage = SimpleNamespace(
-        input_tokens=100, cache_creation_input_tokens=0, cache_read_input_tokens=900, output_tokens=50
-    )
+def _response(finish_reason: str, text: str, refusal: str | None = None) -> SimpleNamespace:
+    message = SimpleNamespace(content=text, refusal=refusal)
     return SimpleNamespace(
-        stop_reason=stop_reason, usage=usage, content=[SimpleNamespace(type="text", text=text)]
+        choices=[SimpleNamespace(finish_reason=finish_reason, message=message)],
+        usage=SimpleNamespace(prompt_tokens=900, completion_tokens=50, total_tokens=1_050),
     )
+
+
+def _classifier() -> ChatClassifier:
+    return ChatClassifier("key-test", "https://ai.example/v1/", "gemini-4-hydrogen")
 
 
 class TestTheRequest:
     def test_shape_of_the_call(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        classifier = AnthropicClassifier("sk-test", "claude-haiku-5-5")
+        classifier = _classifier()
         sent: dict[str, Any] = {}
 
         def create(**kwargs: Any) -> SimpleNamespace:
             sent.update(kwargs)
-            return _response(
-                "end_turn", '{"suggestions": [{"id": 1, "category": "pets", "confidence": "high"}]}'
-            )
+            return _response("stop", '{"suggestions": [{"id": 1, "category": "pets", "confidence": "high"}]}')
 
-        monkeypatch.setattr(classifier.client.messages, "create", create)
+        monkeypatch.setattr(classifier.client.chat.completions, "create", create)
         result = classifier.classify([Item(1, "Pet Feliz", True), Item(2, "Salário ACME", False)])
-        assert sent["model"] == "claude-haiku-5-5"
-        assert sent["output_config"]["effort"] == "low"
-        assert sent["output_config"]["format"]["type"] == "json_schema"
-        assert sent["system"][0]["cache_control"] == {"type": "ephemeral"}
-        assert sent["messages"][0]["content"] == "1. Pet Feliz (gasto)\n2. Salário ACME (receita)"
+        assert str(classifier.client.base_url) == "https://ai.example/v1/"
+        assert sent["model"] == "gemini-4-hydrogen"
+        assert sent["response_format"]["type"] == "json_schema"
+        assert sent["response_format"]["json_schema"]["strict"] is True
+        assert sent["response_format"]["json_schema"]["schema"] == schema()
+        assert sent["messages"][0]["role"] == "system"
+        assert sent["messages"][1]["content"] == "1. Pet Feliz (gasto)\n2. Salário ACME (receita)"
+        # Counted with the model's thinking: total_tokens, not prompt + completion.
         assert result == Result({1: Answer("pets", "high")}, 1_050)
 
-    def test_a_refusal_suggests_nothing_but_still_counts(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        classifier = AnthropicClassifier("sk-test", "claude-haiku-5-5")
-        monkeypatch.setattr(classifier.client.messages, "create", lambda **_: _response("refusal", ""))
+    @pytest.mark.parametrize(
+        ("finish_reason", "refusal"), [("length", None), ("content_filter", None), ("stop", "no")]
+    )
+    def test_a_refused_or_cut_answer_suggests_nothing_but_still_counts(
+        self, monkeypatch: pytest.MonkeyPatch, finish_reason: str, refusal: str | None
+    ) -> None:
+        classifier = _classifier()
+        text = '{"suggestions": [{"id": 1, "category": "pets", "confidence": "high"}]}'
+        monkeypatch.setattr(
+            classifier.client.chat.completions, "create", lambda **_: _response(finish_reason, text, refusal)
+        )
         assert classifier.classify([Item(1, "X", True)]) == Result({}, 1_050)
+
+    @pytest.mark.parametrize("status", [429, 503])
+    def test_quota_or_an_overloaded_model_is_unavailable(
+        self, monkeypatch: pytest.MonkeyPatch, status: int
+    ) -> None:
+        classifier = _classifier()
+        request = httpx2.Request("POST", "https://ai.example/v1/chat/completions")
+        error = openai.APIStatusError("busy", response=httpx2.Response(status, request=request), body=None)
+
+        def create(**_: Any) -> SimpleNamespace:
+            raise error
+
+        monkeypatch.setattr(classifier.client.chat.completions, "create", create)
+        with pytest.raises(AiUnavailableError):
+            classifier.classify([Item(1, "X", True)])

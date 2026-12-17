@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from financepro.ai import service
-from financepro.ai.classifier import AnthropicClassifier, Classifier
+from financepro.ai.classifier import ChatClassifier, Classifier
 from financepro.auth.sessions import CurrentUser
 from financepro.db import get_db
 from financepro.settings import get_settings
@@ -18,9 +18,9 @@ DB = Annotated[Session, Depends(get_db)]
 def get_classifier() -> Classifier | None:
     """The model client, or None when no key is configured (the AI is then off). Tests override this."""
     settings = get_settings()
-    if settings.anthropic_api_key is None:
+    if settings.ai_api_key is None:
         return None
-    return AnthropicClassifier(settings.anthropic_api_key.get_secret_value(), settings.ai_model)
+    return ChatClassifier(settings.ai_api_key.get_secret_value(), settings.ai_base_url, settings.ai_model)
 
 
 ClassifierDep = Annotated[Classifier | None, Depends(get_classifier)]

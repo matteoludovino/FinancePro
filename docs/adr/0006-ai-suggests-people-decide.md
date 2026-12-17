@@ -1,5 +1,7 @@
 # 6. The AI suggests, people decide
 
+_The provider changed from Claude to Gemini's free tier: see [ADR 0008](0008-ai-provider.md). Everything else here stands._
+
 ## Context
 
 Rules and built-in merchant knowledge categorize most of a statement, but every person has a long tail of merchants nobody wrote a rule for. A language model is good at "Livraria Cultura is books"; it is also a cost, a privacy question, and occasionally wrong.

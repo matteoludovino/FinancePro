@@ -1,16 +1,18 @@
-"""Asking Claude which category a merchant belongs to.
+"""Asking a language model which category a merchant belongs to.
 
 One request classifies up to 50 merchants. The answer is constrained by a JSON schema whose category
-field is an enum of the fixed taxonomy slugs plus "unknown": the model can't invent a category, and the
-schema is the same for everyone, so it is cached by the API. Each item is referred to by a short number;
-an item missing from the answer simply stays uncategorized.
+field is an enum of the fixed taxonomy slugs plus "unknown": the model can't invent a category. Each item
+is referred to by a short number; an item missing from the answer simply stays uncategorized.
+
+The client speaks the OpenAI chat completions format, which Gemini (the default, free tier) and other
+providers such as Groq offer: switching is a matter of AI_BASE_URL and AI_MODEL.
 """
 
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
-import anthropic
+import openai
 from pydantic import BaseModel, ValidationError
 
 from financepro.categories.taxonomy import EXPENSES, INCOME, SLUGS
@@ -62,7 +64,7 @@ def _taxonomy() -> str:
 
 
 # The instructions live in prompt.md (Portuguese: the merchants are Brazilian). They and the taxonomy form
-# the cached prefix of every request, so nothing in them may vary per call.
+# the same prefix on every request (providers that cache prefixes reuse it), so nothing in them may vary.
 SYSTEM = (Path(__file__).parent / "prompt.md").read_text(encoding="utf-8").format(taxonomy=_taxonomy())
 
 
@@ -118,33 +120,33 @@ def parse(text: str, asked: set[int]) -> dict[int, Answer]:
     }
 
 
-class AnthropicClassifier:
-    def __init__(self, api_key: str, model: str) -> None:
+class ChatClassifier:
+    def __init__(self, api_key: str, base_url: str, model: str) -> None:
         # Short timeout and one retry: the request is per click, a person is waiting.
-        self.client = anthropic.Anthropic(api_key=api_key, timeout=30.0, max_retries=1)
+        self.client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=30.0, max_retries=1)
         self.model = model
 
     def classify(self, items: list[Item]) -> Result:
         try:
-            response = self.client.messages.create(
+            response = self.client.chat.completions.create(
                 model=self.model,
-                max_tokens=4096,
-                # The instructions and taxonomy are the same on every call: cached after the first.
-                system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": render(items)}],
-                output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema()}},
+                max_tokens=8192,
+                messages=[
+                    {"role": "system", "content": SYSTEM},
+                    {"role": "user", "content": render(items)},
+                ],
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": "suggestions", "strict": True, "schema": schema()},
+                },
             )
-        except (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.APIStatusError) as error:
+        except (openai.APIConnectionError, openai.RateLimitError, openai.APIStatusError) as error:
+            # Includes the free tier's quota (429) and an overloaded model (503).
             raise AiUnavailableError(str(error)) from error
-        usage = response.usage
-        tokens = (
-            usage.input_tokens
-            + (usage.cache_creation_input_tokens or 0)
-            + (usage.cache_read_input_tokens or 0)
-            + usage.output_tokens
-        )
-        if response.stop_reason != "end_turn":
-            # A refusal or a cut-off answer: nothing is trusted, the tokens still count.
+        # The total includes the model's thinking, which is billed and counted against quotas too.
+        tokens = response.usage.total_tokens if response.usage else 0
+        choice = response.choices[0] if response.choices else None
+        if choice is None or choice.finish_reason != "stop" or choice.message.refusal:
+            # A refusal, a filtered or a cut-off answer: nothing is trusted, the tokens still count.
             return Result({}, tokens)
-        text = next((block.text for block in response.content if block.type == "text"), "")
-        return Result(parse(text, {item.id for item in items}), tokens)
+        return Result(parse(choice.message.content or "", {item.id for item in items}), tokens)

@@ -19,9 +19,11 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     demo_max_sandboxes: int = 100
 
-    # Categorization with Claude (docs/adr/0006). Without a key the AI is off and everything else works.
-    anthropic_api_key: SecretStr | None = None
-    ai_model: str = "claude-haiku-5-5"
+    # AI categorization (docs/adr/0006). Without a key the AI is off and everything else works.
+    # Any provider with an OpenAI-compatible endpoint works; the default is Gemini's free tier.
+    ai_api_key: SecretStr | None = None
+    ai_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    ai_model: str = "gemini-4-hydrogen"
     # Daily token ceilings: per person, and for the whole installation (the real cost control).
     ai_daily_tokens_per_user: int = 60_000
     ai_daily_tokens_global: int = 1_500_000

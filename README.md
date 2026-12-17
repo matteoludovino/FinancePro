@@ -1,6 +1,6 @@
 # FinancePro
 
-Personal finance from your bank statements. Import the CSV your bank exports, get the spending categorized, and follow budgets on a dashboard. Categorization runs your own rules first, then built-in knowledge of Brazilian merchants, then Claude for what's left; a suggestion only counts once you accept it.
+Personal finance from your bank statements. Import the CSV your bank exports, get the spending categorized, and follow budgets on a dashboard. Categorization runs your own rules first, then built-in knowledge of Brazilian merchants, then an AI model (Gemini) for what's left; a suggestion only counts once you accept it.
 
 The interface is in Brazilian Portuguese; code and docs are in English.
 
@@ -18,7 +18,7 @@ The interface is in Brazilian Portuguese; code and docs are in English.
 | **Credit cards** | The card is a liability account: purchases are spending, paying the bill is a transfer, so nothing counts twice. Statements by closing day. Installments ("Parcela 3/10") are grouped across statements and the ones still to come are projected. |
 | **Transfers** | Bill payments are linked on import; other moves between your own accounts are suggested for you to confirm. Transfers are never income or spending. |
 | **Budgets & reports** | Monthly limits per category with history, spent plus already-committed installments against each limit, income vs spending over 12 months, spending by category and merchant. |
-| **AI** | Claude Haiku 5.5 with structured outputs constrained to a fixed taxonomy, 50 merchants per request, a cached prompt, answers cached for everyone, daily token ceilings enforced atomically. Only the merchant name leaves the server; lines about a person never do. Optional: without an API key everything else works. |
+| **AI** | Gemini (free tier) through an OpenAI-compatible client, with structured outputs constrained to a fixed taxonomy, 50 merchants per request, answers cached for everyone, daily token ceilings enforced atomically. Only the merchant name leaves the server; lines about a person never do. Any OpenAI-compatible provider works by changing two settings. Optional: without an API key everything else works. |
 
 | Import preview | AI suggestions | Cards and installments |
 |---|---|---|
@@ -48,7 +48,7 @@ The interface is in Brazilian Portuguese; code and docs are in English.
 
 ## Stack
 
-FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Anthropic SDK · Next.js 16 · React 19 · TanStack Query · Recharts · Tailwind 4 · uv. Deployed on Render (API, Docker), Vercel (web app, reaching the API through a same-origin `/api` rewrite so the session cookie is first-party) and Neon (PostgreSQL).
+FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · OpenAI SDK (Gemini) · Next.js 16 · React 19 · TanStack Query · Recharts · Tailwind 4 · uv. Deployed on Render (API, Docker), Vercel (web app, reaching the API through a same-origin `/api` rewrite so the session cookie is first-party) and Neon (PostgreSQL).
 
 ## Local development
 
@@ -56,7 +56,7 @@ FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Anthropic SDK · Next.js 
 docker compose up -d                       # PostgreSQL on :5437
 
 cd backend
-cp .env.example .env                       # ANTHROPIC_API_KEY is optional
+cp .env.example .env                       # AI_API_KEY (free Gemini key) is optional
 uv sync
 uv run alembic upgrade head
 uv run uvicorn financepro.main:app --port 8020 --reload   # API on :8020, docs on /api/docs
