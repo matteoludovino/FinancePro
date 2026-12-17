@@ -4,7 +4,7 @@ Personal finance from your bank statements. Import the CSV your bank exports, ge
 
 The interface is in Brazilian Portuguese; code and docs are in English.
 
-**Live demo:** _coming with the deploy_. One click gives you a copy of your own with six months of fictional checking and credit card statements. No sign-up, deleted after 3 idle hours.
+**Live demo: [financepro-project.vercel.app](https://financepro-project.vercel.app)**. One click gives you a copy of your own with six months of fictional checking and credit card statements. No sign-up, deleted after 3 idle hours. The API runs on a free plan that sleeps: the first request can take about a minute.
 
 ![Dashboard: income vs spending, installments still to come, budgets](docs/screenshots/dashboard.png)
 
