@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { CategorySelect } from "@/components/category-select";
 import { Alert, Badge, Button, Card, Loading, PageHeader } from "@/components/ui";
@@ -52,14 +53,16 @@ export default function SuggestionsPage() {
         title="Sugestões da IA"
         description="Para o que as suas regras e os estabelecimentos conhecidos não categorizaram. Nada muda até você aceitar."
       />
-      <Card className="mb-6 space-y-3">
-        <p className="text-sm text-muted">
+      <Card className="mb-6 space-y-3 border-ai-border bg-ai-soft">
+        <p className="flex gap-2 text-sm text-foreground-soft">
+          <Sparkles className="mt-0.5 size-4 shrink-0 text-ai" aria-hidden />
           {status.data && !status.data.enabled
             ? "A IA não está ligada neste servidor: só respostas que ela já deu para estes estabelecimentos são usadas."
             : "A IA recebe só o nome do estabelecimento e se o dinheiro entrou ou saiu: nunca valores, datas, contas ou nomes de pessoas."}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <Button busy={ask.isPending} onClick={() => ask.mutate()}>
+          <Button variant="ai" busy={ask.isPending} onClick={() => ask.mutate()}>
+            <Sparkles className="size-4" aria-hidden />
             Pedir sugestões
           </Button>
           {progress && <span className="text-sm text-muted">{progress}</span>}

@@ -109,7 +109,7 @@ function Tester({ categories }: { categories: Category[] }) {
   const decision = test.data;
   return (
     <Card>
-      <h2 className="font-medium text-foreground">Testar uma descrição</h2>
+      <h2 className="text-lg font-semibold text-foreground">Testar uma descrição</h2>
       <p className="mt-1 text-sm text-muted">Cole uma linha do extrato e veja o que acontece com ela.</p>
       <form
         className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem_auto] sm:items-end"

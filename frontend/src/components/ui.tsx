@@ -12,6 +12,8 @@ const BUTTON = {
     "border border-border-strong bg-surface text-foreground-soft hover:bg-surface-muted disabled:text-subtle",
   danger: "bg-danger text-danger-foreground hover:bg-danger-hover disabled:bg-danger/60",
   ghost: "text-foreground-soft hover:bg-surface-muted",
+  // The AI has its own color, so asking it for something never looks like an ordinary action.
+  ai: "bg-ai text-ai-foreground hover:opacity-90 disabled:opacity-60",
 } as const;
 
 export function Button({
@@ -116,13 +118,14 @@ export function Badge({
   tone = "zinc",
 }: {
   children: ReactNode;
-  tone?: "zinc" | "amber" | "emerald" | "red";
+  tone?: "zinc" | "amber" | "emerald" | "red" | "ai";
 }) {
   const tones = {
     zinc: "bg-surface-strong text-foreground-soft",
     amber: "bg-warning-soft text-warning",
     emerald: "bg-selected text-primary",
     red: "bg-danger-soft text-danger",
+    ai: "bg-ai-soft text-ai",
   };
   return <span className={cx("rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>;
 }
@@ -139,8 +142,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+        <h1 className="text-[32px] leading-tight font-bold tracking-tight text-foreground">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-sm text-muted">{description}</p>}
       </div>
       {action}
     </div>

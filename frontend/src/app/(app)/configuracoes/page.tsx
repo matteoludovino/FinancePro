@@ -15,7 +15,7 @@ export default function SettingsPage() {
       <PageHeader title="Configurações" />
       <div className="space-y-6">
         <Card>
-          <h2 className="font-medium text-foreground">Seus dados</h2>
+          <h2 className="text-lg font-semibold text-foreground">Seus dados</h2>
           <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[8rem_1fr]">
             <dt className="text-muted">Nome</dt>
             <dd>{me.data?.name}</dd>
@@ -24,7 +24,7 @@ export default function SettingsPage() {
           </dl>
         </Card>
         <Card className="border-danger-border">
-          <h2 className="font-medium text-foreground">Excluir conta</h2>
+          <h2 className="text-lg font-semibold text-foreground">Excluir conta</h2>
           <p className="mt-1 text-sm text-muted">
             Apaga você e tudo o que é seu: contas, lançamentos, regras e orçamentos. Não dá para desfazer.
           </p>

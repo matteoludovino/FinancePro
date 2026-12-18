@@ -46,6 +46,7 @@
   --ai: #8336a6;
   --ai-soft: #f4eaf9;
   --ai-border: #dcc0ea;
+  --ai-foreground: #ffffff;
   --overlay: rgb(16 47 41 / 0.45);
 
   /* Charts: income and spending keep their brand colors; one hue for single-series bars. */
@@ -99,6 +100,7 @@
   --ai: #dea5ff;
   --ai-soft: #2e1e39;
   --ai-border: #5b3a73;
+  --ai-foreground: #2a1236;
   --overlay: rgb(0 0 0 / 0.6);
 
   --series-1-soft: #2f7f69;
@@ -148,6 +150,7 @@
   --color-ai: var(--ai);
   --color-ai-soft: var(--ai-soft);
   --color-ai-border: var(--ai-border);
+  --color-ai-foreground: var(--ai-foreground);
   --color-overlay: var(--overlay);
 
   --radius-card: 16px;
@@ -157,5 +160,26 @@
 @layer base {
   body {
     @apply bg-background font-sans text-foreground tabular-nums;
+  }
+
+  /* Soft state changes everywhere (150ms), and none for people who ask for less motion. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
   }
 }

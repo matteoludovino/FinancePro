@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
@@ -64,10 +65,10 @@ export function TransactionsView() {
           <button
             type="button"
             aria-label="Mês anterior"
-            className="px-3 py-2 text-muted hover:text-foreground"
+            className="inline-flex size-10 items-center justify-center text-muted hover:text-foreground"
             onClick={() => change({ month: addMonths(filters.month || currentMonth(), -1) })}
           >
-            ‹
+            <ChevronLeft className="size-[18px]" aria-hidden />
           </button>
           <span className="min-w-36 text-center text-sm font-medium text-foreground">
             {filters.month ? monthLabel(filters.month) : "Todos os meses"}
@@ -75,10 +76,10 @@ export function TransactionsView() {
           <button
             type="button"
             aria-label="Próximo mês"
-            className="px-3 py-2 text-muted hover:text-foreground"
+            className="inline-flex size-10 items-center justify-center text-muted hover:text-foreground"
             onClick={() => change({ month: addMonths(filters.month || currentMonth(), 1) })}
           >
-            ›
+            <ChevronRight className="size-[18px]" aria-hidden />
           </button>
         </div>
         <Button
@@ -311,11 +312,12 @@ function Row({
             {transaction.category_id === null && transaction.ai_category_id !== null && (
               <button
                 type="button"
-                className="mt-1 block text-left text-xs text-primary hover:underline"
+                className="mt-1 flex items-center gap-1 text-left text-xs font-medium text-ai hover:underline"
                 onClick={() =>
                   update.mutate({ id: transaction.id, body: { category_id: transaction.ai_category_id } })
                 }
               >
+                <Sparkles className="size-3.5 shrink-0" aria-hidden />
                 IA sugere: {categoryLabel(categories, transaction.ai_category_id)} · usar
               </button>
             )}

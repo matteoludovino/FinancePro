@@ -142,16 +142,25 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function NavLink({ item, active, count }: { item: NavItem; active: boolean; count?: number }) {
   const Icon = item.icon;
+  const ref = useRef<HTMLAnchorElement>(null);
+  // On phones the menu is a horizontal strip: bring the current page into view. "nearest" leaves the
+  // desktop sidebar, where every item is already visible, alone.
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active, count]); // again when the counter arrives and widens the link
   return (
     <Link
+      ref={ref}
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 rounded-control px-3 py-2 text-sm whitespace-nowrap transition-colors duration-150 ${
+      className={`relative flex items-center gap-3 rounded-control px-3 py-2 text-sm whitespace-nowrap transition-colors duration-150 ${
         active ? "bg-selected font-medium text-primary" : "text-foreground-soft hover:bg-surface-muted"
       }`}
     >
       <Icon className={`size-[18px] shrink-0 ${item.ai && !active ? "text-ai" : ""}`} aria-hidden />
       <span className="flex-1">{item.label}</span>
+      {/* relative on the link: the sr-only text is absolutely positioned and would otherwise escape the
+          scrolling menu on phones, widening the whole page. */}
       {!!count && (
         <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
           {count}

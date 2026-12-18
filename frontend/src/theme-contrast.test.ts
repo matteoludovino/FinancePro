@@ -29,8 +29,8 @@ function contrast(a: string, b: string) {
 const SURFACES = ["background", "surface", "surface-muted"];
 const TEXT: [string, string[]][] = [
   ["foreground", [...SURFACES, "surface-strong", "selected"]],
-  ["foreground-soft", [...SURFACES, "surface-strong"]],
-  ["muted", [...SURFACES, "surface-strong"]],
+  ["foreground-soft", [...SURFACES, "surface-strong", "ai-soft"]],
+  ["muted", [...SURFACES, "surface-strong", "ai-soft"]],
   ["primary", [...SURFACES, "selected"]],
   ["inflow-text", SURFACES],
   ["outflow-text", SURFACES],
@@ -39,6 +39,7 @@ const TEXT: [string, string[]][] = [
   ["ai", [...SURFACES, "ai-soft"]],
   ["primary-foreground", ["primary", "primary-hover"]],
   ["danger-foreground", ["danger", "danger-hover"]],
+  ["ai-foreground", ["ai"]],
   ["balance-foreground", ["balance"]],
   ["balance-muted", ["balance"]],
   ["accent", ["balance"]],
