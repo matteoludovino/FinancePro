@@ -6,7 +6,7 @@ The interface is in Brazilian Portuguese; code and docs are in English.
 
 **Live demo: [financepro-project.vercel.app](https://financepro-project.vercel.app)**. One click gives you a copy of your own with six months of fictional checking and credit card statements. No sign-up, deleted after 3 idle hours. The API runs on a free plan that sleeps: the first request can take about a minute.
 
-![Dashboard: income vs spending, installments still to come, budgets](docs/screenshots/dashboard.png)
+![Dashboard: the month's balance on the brand's engraving lines, income and spending, the flow since the first statement, installments to come and what needs review](docs/screenshots/dashboard.png)
 
 ## What it does
 
@@ -17,12 +17,26 @@ The interface is in Brazilian Portuguese; code and docs are in English.
 | **Categorization** | Merchant normalization (`IFD*BURGER KING 4421 SAO PAULO BR` → iFood, Pix lines → "Pix para Maria Souza"), rules where the most specific one wins, built-in knowledge of about 90 Brazilian merchants and keywords, and AI suggestions for the rest. |
 | **Credit cards** | The card is a liability account: purchases are spending, paying the bill is a transfer, so nothing counts twice. Statements by closing day. Installments ("Parcela 3/10") are grouped across statements and the ones still to come are projected. |
 | **Transfers** | Bill payments are linked on import; other moves between your own accounts are suggested for you to confirm. Transfers are never income or spending. |
-| **Budgets & reports** | Monthly limits per category with history, spent plus already-committed installments against each limit, income vs spending over 12 months, spending by category and merchant. |
+| **Budgets & reports** | Monthly limits per category with history, spent plus already-committed installments against each limit, income vs spending since the first statement (up to 12 months), spending by category and merchant, and a list of what still needs review. |
 | **AI** | Gemini (free tier) through an OpenAI-compatible client, with structured outputs constrained to a fixed taxonomy, 50 merchants per request, answers cached for everyone, daily token ceilings enforced atomically. Only the merchant name leaves the server; lines about a person never do. Any OpenAI-compatible provider works by changing two settings. Optional: without an API key everything else works. |
 
 | Import preview | AI suggestions | Cards and installments |
 |---|---|---|
-| ![Preview of an overlapping statement: 23 already imported, 2 new](docs/screenshots/import-preview.png) | ![Suggestions grouped by merchant, with confidence and an option to create a rule](docs/screenshots/ai-suggestions.png) | ![Statements by closing day and running installments](docs/screenshots/cards.png) |
+| ![Preview of an overlapping statement: 24 already imported, 2 new](docs/screenshots/import-preview.png) | ![Suggestions grouped by merchant, with confidence and an option to create a rule](docs/screenshots/ai-suggestions.png) | ![Statements by closing day and running installments](docs/screenshots/cards.png) |
+
+## Design
+
+| Light | Dark |
+|---|---|
+| ![Dashboard in the light theme](docs/screenshots/dashboard.png) | ![Dashboard in the dark theme](docs/screenshots/dashboard-dark.png) |
+
+- **Mark.** A stylized F of three slanted lines, the entries of a statement ([docs/brand](docs/brand)). Jade on light, lime on dark.
+- **Signature.** The month's balance sits on fine curved lines taken from the security engraving of banknotes.
+- **Color with a job.** Deep green for the balance, emerald for actions, jade for money in, terracotta for money out, violet for anything the AI does. Terracotta is too light for text (3.9:1), so amounts in text use a darker shade of it.
+- **Light and dark.** Both themes are sets of semantic tokens. The page follows the system until you pick a theme, and the choice is applied before the first paint, so a dark page never flashes white.
+- **Contrast is a test.** `theme-contrast.test.ts` reads the tokens from the stylesheet and checks every text pair (4.5:1), form-field border, chart mark and focus ring (3:1) in both themes.
+- **Numbers line up.** Geist with tabular figures everywhere, so amounts align in columns.
+- **Quiet chrome.** Borders over shadows, 16px cards and 10px controls, 150ms transitions (none for people who ask for reduced motion). The demo notice is a small chip, not a banner on every page.
 
 ## Decisions
 
