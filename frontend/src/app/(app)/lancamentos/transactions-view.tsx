@@ -57,29 +57,29 @@ export function TransactionsView() {
         action={
           <Link
             href="/importar"
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+            className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
           >
             Importar extrato
           </Link>
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex items-center rounded-lg border border-zinc-300 bg-white">
+        <div className="flex items-center rounded-control border border-border-strong bg-surface">
           <button
             type="button"
             aria-label="Mês anterior"
-            className="px-3 py-2 text-zinc-600 hover:text-zinc-900"
+            className="px-3 py-2 text-muted hover:text-foreground"
             onClick={() => change({ month: addMonths(filters.month || currentMonth(), -1) })}
           >
             ‹
           </button>
-          <span className="min-w-36 text-center text-sm font-medium text-zinc-900">
+          <span className="min-w-36 text-center text-sm font-medium text-foreground">
             {filters.month ? monthLabel(filters.month) : "Todos os meses"}
           </span>
           <button
             type="button"
             aria-label="Próximo mês"
-            className="px-3 py-2 text-zinc-600 hover:text-zinc-900"
+            className="px-3 py-2 text-muted hover:text-foreground"
             onClick={() => change({ month: addMonths(filters.month || currentMonth(), 1) })}
           >
             ›
@@ -127,9 +127,9 @@ export function TransactionsView() {
       ) : page.isError ? (
         <Alert>{errorMessage(page.error)}</Alert>
       ) : page.data.items.length === 0 ? (
-        <Card className="text-center text-sm text-zinc-600">
+        <Card className="text-center text-sm text-muted">
           Nenhum lançamento aqui.{" "}
-          <Link href="/importar" className="font-medium text-emerald-700 hover:underline">
+          <Link href="/importar" className="font-medium text-primary hover:underline">
             Importe um extrato
           </Link>
           .
@@ -146,9 +146,9 @@ export function TransactionsView() {
               }}
             />
           )}
-          <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-card border border-border bg-surface">
             <table className="w-full text-left text-sm">
-              <thead className="bg-zinc-50 text-xs text-zinc-500">
+              <thead className="bg-surface-muted text-xs text-muted">
                 <tr>
                   <th className="w-10 px-3 py-2">
                     <input
@@ -189,7 +189,7 @@ export function TransactionsView() {
               </tbody>
             </table>
           </div>
-          <div className="mt-3 flex items-center justify-between text-sm text-zinc-500">
+          <div className="mt-3 flex items-center justify-between text-sm text-muted">
             <span>
               {page.data.items.length} de {page.data.total}
             </span>
@@ -273,7 +273,7 @@ function Row({
   });
   const regular = transaction.kind === "regular";
   return (
-    <tr className={`border-t border-zinc-100 ${selected ? "bg-emerald-50/50" : ""}`}>
+    <tr className={`border-t border-border-soft ${selected ? "bg-selected/50" : ""}`}>
       <td className="px-3 py-2">
         <input
           type="checkbox"
@@ -282,9 +282,9 @@ function Row({
           onChange={(e) => onSelect(e.target.checked)}
         />
       </td>
-      <td className="px-3 py-2 whitespace-nowrap text-zinc-600">{shortDate(transaction.date)}</td>
+      <td className="px-3 py-2 whitespace-nowrap text-muted">{shortDate(transaction.date)}</td>
       <td className="max-w-72 px-3 py-2">
-        <p className="flex items-center gap-2 font-medium text-zinc-900">
+        <p className="flex items-center gap-2 font-medium text-foreground">
           <span className="truncate">{transaction.merchant}</span>
           {transaction.installment_k && (
             <Badge>
@@ -292,7 +292,7 @@ function Row({
             </Badge>
           )}
         </p>
-        <p className="truncate text-xs text-zinc-500">
+        <p className="truncate text-xs text-muted">
           {account?.name} · {transaction.description_raw}
         </p>
       </td>
@@ -301,7 +301,7 @@ function Row({
           <>
             <CategorySelect
               aria-label={`Categoria de ${transaction.merchant}`}
-              className={`py-1 text-xs sm:w-52 ${transaction.category_id === null ? "border-amber-400" : ""}`}
+              className={`py-1 text-xs sm:w-52 ${transaction.category_id === null ? "border-warning-strong" : ""}`}
               categories={categories}
               value={transaction.category_id ?? ""}
               emptyLabel="Sem categoria"
@@ -315,7 +315,7 @@ function Row({
             {transaction.category_id === null && transaction.ai_category_id !== null && (
               <button
                 type="button"
-                className="mt-1 block text-left text-xs text-emerald-700 hover:underline"
+                className="mt-1 block text-left text-xs text-primary hover:underline"
                 onClick={() =>
                   update.mutate({ id: transaction.id, body: { category_id: transaction.ai_category_id } })
                 }
@@ -336,7 +336,7 @@ function Row({
             {transaction.transfer_pair_id ? (
               <button
                 type="button"
-                className="text-xs text-zinc-500 hover:text-zinc-900"
+                className="text-xs text-muted hover:text-foreground"
                 onClick={() => unlink.mutate()}
               >
                 desligar
@@ -344,7 +344,7 @@ function Row({
             ) : (
               <button
                 type="button"
-                className="text-xs text-zinc-500 hover:text-zinc-900"
+                className="text-xs text-muted hover:text-foreground"
                 onClick={() => update.mutate({ id: transaction.id, body: { kind: "regular" } })}
               >
                 é um gasto/receita
@@ -355,8 +355,8 @@ function Row({
       </td>
       <td
         className={`px-3 py-2 text-right whitespace-nowrap tabular-nums ${
-          transaction.amount_cents > 0 ? "text-emerald-700" : "text-zinc-900"
-        } ${regular ? "" : "text-zinc-400"}`}
+          transaction.amount_cents > 0 ? "text-inflow-text" : "text-foreground"
+        } ${regular ? "" : "text-subtle"}`}
       >
         {formatCents(transaction.amount_cents)}
       </td>
@@ -389,8 +389,8 @@ function BulkBar({
     },
   });
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm">
-      <span className="font-medium text-emerald-900">{ids.length} selecionado(s)</span>
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-card border border-primary/25 bg-selected px-4 py-2 text-sm">
+      <span className="font-medium text-foreground">{ids.length} selecionado(s)</span>
       <CategorySelect
         aria-label="Categoria para os selecionados"
         className="py-1 text-xs sm:w-56"
@@ -412,10 +412,10 @@ function BulkBar({
       <Button variant="ghost" className="py-1" onClick={() => bulk.mutate({ action: "ignore" })}>
         Ignorar
       </Button>
-      <Button variant="ghost" className="py-1 text-red-700" onClick={() => bulk.mutate({ action: "delete" })}>
+      <Button variant="ghost" className="py-1 text-danger" onClick={() => bulk.mutate({ action: "delete" })}>
         Excluir
       </Button>
-      {bulk.error && <span className="text-red-700">{errorMessage(bulk.error)}</span>}
+      {bulk.error && <span className="text-danger">{errorMessage(bulk.error)}</span>}
     </div>
   );
 }
@@ -443,7 +443,7 @@ function CreateRule({
   if (saved) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-zinc-700">
+        <p className="text-sm text-foreground-soft">
           Regra criada. Os próximos extratos já vêm categorizados. Aplicar também aos lançamentos que você já
           tem? (Os que você categorizou à mão não mudam.)
         </p>
@@ -507,7 +507,7 @@ function TransferSuggestions({
   const name = (id: number) => accounts.find((a) => a.id === id)?.name ?? "";
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-warning-border bg-warning-soft px-4 py-3 text-sm text-warning">
         <span>
           {pairs.length === 1
             ? "Encontramos 1 possível transferência entre suas contas."
@@ -523,13 +523,13 @@ function TransferSuggestions({
           {pairs.map((pair) => (
             <li
               key={`${pair.outflow.id}-${pair.inflow.id}`}
-              className="rounded-lg border border-zinc-200 p-3 text-sm"
+              className="rounded-control border border-border p-3 text-sm"
             >
-              <p className="font-medium text-zinc-900">
+              <p className="font-medium text-foreground">
                 {formatCents(-pair.outflow.amount_cents)} de {name(pair.outflow.account_id)} para{" "}
                 {name(pair.inflow.account_id)}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-muted">
                 {shortDate(pair.outflow.date)} · {pair.outflow.description_raw}
                 <br />
                 {shortDate(pair.inflow.date)} · {pair.inflow.description_raw}

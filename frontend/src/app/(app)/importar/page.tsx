@@ -41,9 +41,9 @@ export default function ImportPage() {
         description="Envie o CSV que o seu banco exporta. Nada é gravado antes de você conferir a prévia."
       />
       {active.length === 0 ? (
-        <Card className="text-sm text-zinc-600">
+        <Card className="text-sm text-muted">
           Cadastre uma conta antes de importar.{" "}
-          <Link href="/contas" className="font-medium text-emerald-700 hover:underline">
+          <Link href="/contas" className="font-medium text-primary hover:underline">
             Ir para Contas
           </Link>
         </Card>
@@ -101,14 +101,14 @@ function UploadForm({ accounts, onUploaded }: { accounts: Account[]; onUploaded:
           setDragging(false);
           pick(e.dataTransfer.files);
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center ${
-          dragging ? "border-emerald-600 bg-emerald-50" : "border-zinc-300 hover:border-emerald-600"
+        className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-6 py-10 text-center ${
+          dragging ? "border-primary bg-selected" : "border-border-strong hover:border-primary"
         }`}
       >
-        <span className="font-medium text-zinc-900">
+        <span className="font-medium text-foreground">
           {upload.isPending ? "Lendo o arquivo…" : "Arraste o arquivo CSV aqui ou clique para escolher"}
         </span>
-        <span className="text-sm text-zinc-500">Até 2 MB e 5 mil linhas.</span>
+        <span className="text-sm text-muted">Até 2 MB e 5 mil linhas.</span>
         <input
           type="file"
           accept=".csv,text/csv"
@@ -121,12 +121,12 @@ function UploadForm({ accounts, onUploaded }: { accounts: Account[]; onUploaded:
         />
       </label>
       <Alert>{upload.error && errorMessage(upload.error)}</Alert>
-      <p className="text-sm text-zinc-600">
+      <p className="text-sm text-muted">
         Sem um extrato à mão? Baixe um exemplo fictício:{" "}
         {SAMPLES.map((sample, i) => (
           <span key={sample.file}>
             {i > 0 && " · "}
-            <a href={`/api/samples/${sample.file}`} download className="text-emerald-700 hover:underline">
+            <a href={`/api/samples/${sample.file}`} download className="text-primary hover:underline">
               {sample.label}
             </a>
           </span>
@@ -177,20 +177,20 @@ function Preview({
       <Card className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-medium text-zinc-900">{batch.filename}</p>
-            <p className="text-sm text-zinc-500">para {accountName}</p>
+            <p className="font-medium text-foreground">{batch.filename}</p>
+            <p className="text-sm text-muted">para {accountName}</p>
           </div>
           <Badge tone={batch.mapping ? "emerald" : "amber"}>{batch.label}</Badge>
         </div>
         {batch.warnings.map((warning) => (
-          <p key={warning} className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p key={warning} className="rounded-control bg-warning-soft px-3 py-2 text-sm text-warning">
             {warning}
           </p>
         ))}
         <button
           type="button"
           onClick={() => setShowMapping((v) => !v)}
-          className="text-sm font-medium text-emerald-700 hover:underline"
+          className="text-sm font-medium text-primary hover:underline"
           aria-expanded={showMapping}
         >
           {showMapping ? "Esconder as colunas" : "Conferir as colunas"}
@@ -223,8 +223,8 @@ function Preview({
                   onClick={() => setFilter(key)}
                   className={`rounded-full border px-3 py-1 text-sm ${
                     filter === key
-                      ? "border-emerald-700 bg-emerald-50 text-emerald-900"
-                      : "border-zinc-300 text-zinc-700"
+                      ? "border-primary bg-selected text-foreground"
+                      : "border-border-strong text-foreground-soft"
                   }`}
                 >
                   {key === "all" ? "Todas" : STATUS[key].label} · {count ?? 0}
@@ -232,9 +232,9 @@ function Preview({
               );
             })}
           </div>
-          <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-card border border-border bg-surface">
             <table className="w-full text-left text-sm">
-              <thead className="bg-zinc-50 text-xs text-zinc-500">
+              <thead className="bg-surface-muted text-xs text-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">Linha</th>
                   <th className="px-3 py-2 font-medium">Data</th>
@@ -300,26 +300,24 @@ function PreviewLine({
   const status = STATUS[row.status];
   const muted = row.status === "duplicate" || row.status === "error";
   return (
-    <tr className={`border-t border-zinc-100 align-top ${muted ? "text-zinc-400" : ""}`}>
+    <tr className={`border-t border-border-soft align-top ${muted ? "text-subtle" : ""}`}>
       <td className="px-3 py-2 text-xs tabular-nums">{row.line}</td>
       <td className="px-3 py-2 whitespace-nowrap">{row.date ? shortDate(row.date) : "—"}</td>
       <td className="max-w-80 px-3 py-2">
         <p className="truncate font-medium">{row.merchant || row.description}</p>
         {row.installment_k && row.effective_date && row.date && row.effective_date !== row.date && (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted">
             conta em {shortDate(row.effective_date)} (parcela {row.installment_k})
           </p>
         )}
         {row.merchant && row.merchant !== row.description && (
-          <p className="truncate text-xs text-zinc-500">{row.description}</p>
+          <p className="truncate text-xs text-muted">{row.description}</p>
         )}
         {row.message && (
-          <p className={`text-xs ${row.status === "error" ? "text-red-700" : "text-zinc-500"}`}>
-            {row.message}
-          </p>
+          <p className={`text-xs ${row.status === "error" ? "text-danger" : "text-muted"}`}>{row.message}</p>
         )}
         {row.match && (
-          <div className="mt-1 rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">
+          <div className="mt-1 rounded bg-warning-soft px-2 py-1 text-xs text-warning">
             Parecido com {formatDate(row.match.date)} · {row.match.description} ·{" "}
             {formatCents(row.match.amount_cents)}
             <label className="mt-1 flex items-center gap-1.5">
@@ -337,14 +335,14 @@ function PreviewLine({
         ) : row.kind === "ignored" ? (
           "Ignorada"
         ) : row.category_id === null ? (
-          <span className="text-zinc-400">sem categoria</span>
+          <span className="text-subtle">sem categoria</span>
         ) : (
           categoryLabel(categories, row.category_id)
         )}
       </td>
       <td
         className={`px-3 py-2 text-right whitespace-nowrap tabular-nums ${
-          !muted && (row.amount_cents ?? 0) > 0 ? "text-emerald-700" : ""
+          !muted && (row.amount_cents ?? 0) > 0 ? "text-inflow-text" : ""
         }`}
       >
         {row.amount_cents === null ? "—" : formatCents(row.amount_cents)}
@@ -361,17 +359,17 @@ function Result({ batch, onAgain, onUndone }: { batch: Batch; onAgain: () => voi
   const duplicate = batch.summary.duplicate ?? 0;
   return (
     <Card className="space-y-4">
-      <h2 className="text-lg font-semibold text-zinc-900">
+      <h2 className="text-lg font-semibold text-foreground">
         {inserted === 1 ? "1 lançamento importado" : `${inserted} lançamentos importados`}
       </h2>
-      <p className="text-sm text-zinc-600">
+      <p className="text-sm text-muted">
         {duplicate > 0 && `${duplicate} já estavam no app e ficaram de fora. `}
         Confira as categorias na tela de lançamentos.
       </p>
       <div className="flex flex-wrap gap-2">
         <Link
           href="/lancamentos"
-          className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+          className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
         >
           Ver lançamentos
         </Link>
@@ -401,7 +399,7 @@ function UndoButton({ batch, onUndone }: { batch: Batch; onUndone: () => void })
   });
   if (needsConfirmation) {
     return (
-      <span className="flex flex-wrap items-center gap-2 text-sm text-amber-900">
+      <span className="flex flex-wrap items-center gap-2 text-sm text-warning">
         {needsConfirmation}
         <Button
           variant="danger"
@@ -415,7 +413,7 @@ function UndoButton({ batch, onUndone }: { batch: Batch; onUndone: () => void })
     );
   }
   return (
-    <Button variant="ghost" className="text-red-700" busy={undo.isPending} onClick={() => undo.mutate(false)}>
+    <Button variant="ghost" className="text-danger" busy={undo.isPending} onClick={() => undo.mutate(false)}>
       Desfazer esta importação
     </Button>
   );
@@ -426,13 +424,13 @@ function History({ accountName }: { accountName: (id: number) => string }) {
   if (!history.data?.length) return null;
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-lg font-semibold text-zinc-900">Importações anteriores</h2>
-      <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
+      <h2 className="mb-3 text-lg font-semibold text-foreground">Importações anteriores</h2>
+      <ul className="divide-y divide-border rounded-card border border-border bg-surface">
         {history.data.map((batch) => (
           <li key={batch.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
             <div>
-              <p className="font-medium text-zinc-900">{batch.filename}</p>
-              <p className="text-xs text-zinc-500">
+              <p className="font-medium text-foreground">{batch.filename}</p>
+              <p className="text-xs text-muted">
                 {accountName(batch.account_id)} · {batch.summary.inserted ?? 0} importados
                 {batch.committed_at && ` em ${new Date(batch.committed_at).toLocaleDateString("pt-BR")}`}
               </p>

@@ -1,23 +1,161 @@
 @import "tailwindcss";
 
+/* Dark styles come from the tokens below; the variant is for the rare class that differs by theme. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Brand tokens (docs/brand): one set per theme, mapped to Tailwind colors below. Every text pair and the
+   form-field borders are checked by src/theme-contrast.test.ts. */
+:root {
+  color-scheme: light;
+  --background: #f6f7f2;
+  --surface: #ffffff;
+  --surface-muted: #eef2ee;
+  --surface-strong: #e2e8e3;
+  --foreground: #102f29;
+  --foreground-soft: #2b4741;
+  --muted: #536660;
+  --subtle: #8a9a94; /* decorative only: chevrons, separators */
+  --border: #dce3de;
+  --border-soft: #e9eeea;
+  --border-strong: #7a8c85; /* form fields: 3:1 */
+
+  --primary: #006650;
+  --primary-hover: #00513f;
+  --primary-foreground: #ffffff;
+  --selected: #dff7eb;
+  --balance: #003d32;
+  --balance-foreground: #ffffff;
+  --balance-muted: #b8d3c9;
+  --accent: #c4f580;
+  --accent-foreground: #102f29;
+
+  --inflow: #00836b; /* bars and icons */
+  --inflow-text: #007a64;
+  --outflow: #d95732; /* bars and icons: 3.9:1, too light for text */
+  --outflow-text: #b4431f;
+
+  --danger: #ad3023;
+  --danger-hover: #8f271c;
+  --danger-foreground: #ffffff;
+  --danger-soft: #fbece9;
+  --danger-border: #edb8af;
+  --warning: #8a5300;
+  --warning-soft: #fcf1dc;
+  --warning-border: #efcf8f;
+  --warning-strong: #b07610;
+  --ai: #8336a6;
+  --ai-soft: #f4eaf9;
+  --ai-border: #dcc0ea;
+  --overlay: rgb(16 47 41 / 0.45);
+
+  /* Charts: income and spending keep their brand colors; one hue for single-series bars. */
+  --series-1: var(--inflow);
+  --series-2: var(--outflow);
+  --series-1-soft: #9ed6c6;
+  --chart-grid: #e3e8e4;
+  --chart-axis: #536660;
+  --chart-muted: #9aa8a2;
+  --chart-cursor: rgb(16 47 41 / 0.05);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #091815;
+  --surface: #112622;
+  --surface-muted: #183029;
+  --surface-strong: #1f3a32;
+  --foreground: #f1faf5;
+  --foreground-soft: #d3e4dc;
+  --muted: #aec4bb;
+  --subtle: #6e8780;
+  --border: #304840;
+  --border-soft: #223a33;
+  --border-strong: #6a8a7f;
+
+  --primary: #72e0be;
+  --primary-hover: #94ebcf;
+  --primary-foreground: #062d24;
+  --selected: #164536;
+  --balance: #003d32;
+  --balance-foreground: #ffffff;
+  --balance-muted: #b8d3c9;
+  --accent: #c4f580;
+  --accent-foreground: #102f29;
+
+  --inflow: #50d5ae;
+  --inflow-text: #50d5ae;
+  --outflow: #ff906e;
+  --outflow-text: #ff906e;
+
+  --danger: #ff978d;
+  --danger-hover: #ffb3ab;
+  --danger-foreground: #2a0b07;
+  --danger-soft: #3a1c19;
+  --danger-border: #6b332c;
+  --warning: #f2c46b;
+  --warning-soft: #33290f;
+  --warning-border: #6b5418;
+  --warning-strong: #e0a93a;
+  --ai: #dea5ff;
+  --ai-soft: #2e1e39;
+  --ai-border: #5b3a73;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --series-1-soft: #2f7f69;
+  --chart-grid: #253d36;
+  --chart-axis: #aec4bb;
+  --chart-muted: #5f7870;
+  --chart-cursor: rgb(241 250 245 / 0.06);
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-strong: var(--surface-strong);
+  --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-selected: var(--selected);
+  --color-balance: var(--balance);
+  --color-balance-foreground: var(--balance-foreground);
+  --color-balance-muted: var(--balance-muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-inflow: var(--inflow);
+  --color-inflow-text: var(--inflow-text);
+  --color-outflow: var(--outflow);
+  --color-outflow-text: var(--outflow-text);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-warning-strong: var(--warning-strong);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-border: var(--ai-border);
+  --color-overlay: var(--overlay);
+
+  --radius-card: 16px;
+  --radius-control: 10px;
 }
 
-body {
-  @apply bg-zinc-50 font-sans text-zinc-900;
-}
-
-/* Chart roles (dataviz palette, light). Series slots in fixed order; validated with the skill's
-   validate_palette.js: blue/orange pass every check on white. Status colors are reserved for state. */
-:root {
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-1-soft: #86b6ef;
-  --chart-grid: #e1e0d9;
-  --chart-axis: #898781;
-  --status-good: #0ca30c;
-  --status-warning: #fab219;
-  --status-critical: #d03b3b;
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground tabular-nums;
+  }
 }

@@ -64,12 +64,12 @@ function BudgetRow({
     if (value.trim() === "" || cents) save.mutate(cents);
   };
   return (
-    <div className={strong ? "" : "border-t border-zinc-100 pt-3 pl-4"}>
+    <div className={strong ? "" : "border-t border-border-soft pt-3 pl-4"}>
       <div className="grid items-center gap-3 sm:grid-cols-[1fr_12rem]">
         {budget ? (
           <BudgetMeter budget={budget} name={category.name} />
         ) : (
-          <p className={`text-sm ${strong ? "font-medium text-zinc-900" : "text-zinc-700"}`}>
+          <p className={`text-sm ${strong ? "font-medium text-foreground" : "text-foreground-soft"}`}>
             {category.name}
           </p>
         )}

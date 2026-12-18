@@ -7,10 +7,11 @@ function cx(...classes: (string | false | null | undefined)[]) {
 }
 
 const BUTTON = {
-  primary: "bg-emerald-700 text-white hover:bg-emerald-800 disabled:bg-emerald-700/60",
-  secondary: "border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50 disabled:text-zinc-400",
-  danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-600/60",
-  ghost: "text-zinc-700 hover:bg-zinc-100",
+  primary: "bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-primary/60",
+  secondary:
+    "border border-border-strong bg-surface text-foreground-soft hover:bg-surface-muted disabled:text-subtle",
+  danger: "bg-danger text-danger-foreground hover:bg-danger-hover disabled:bg-danger/60",
+  ghost: "text-foreground-soft hover:bg-surface-muted",
 } as const;
 
 export function Button({
@@ -28,8 +29,8 @@ export function Button({
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 rounded-control px-4 py-2 text-sm font-medium transition-colors duration-150",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed",
         BUTTON[variant],
         className,
       )}
@@ -41,9 +42,9 @@ export function Button({
 }
 
 const CONTROL =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 " +
-  "focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 " +
-  "aria-[invalid=true]:border-red-500 disabled:bg-zinc-100";
+  "w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted " +
+  "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 " +
+  "aria-[invalid=true]:border-danger disabled:bg-surface-muted";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cx(CONTROL, className)} {...props} />;
@@ -72,7 +73,7 @@ export function Field({
   const message = error ?? hint;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-zinc-700">
+      <label htmlFor={id} className="block text-sm font-medium text-foreground-soft">
         {label}
       </label>
       {children({
@@ -81,7 +82,7 @@ export function Field({
         "aria-describedby": message ? messageId : undefined,
       })}
       {message && (
-        <p id={messageId} className={cx("text-xs", error ? "text-red-600" : "text-zinc-500")}>
+        <p id={messageId} className={cx("text-xs", error ? "text-danger" : "text-muted")}>
           {message}
         </p>
       )}
@@ -91,7 +92,7 @@ export function Field({
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
-    <div className={cx("rounded-xl border border-zinc-200 bg-white p-5 shadow-xs", className)} {...props} />
+    <div className={cx("rounded-card border border-border bg-surface p-6 shadow-xs", className)} {...props} />
   );
 }
 
@@ -101,8 +102,8 @@ export function Alert({ children, tone = "error" }: { children: ReactNode; tone?
     <p
       role={tone === "error" ? "alert" : "status"}
       className={cx(
-        "rounded-lg px-3 py-2 text-sm",
-        tone === "error" ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-900",
+        "rounded-control px-3 py-2 text-sm",
+        tone === "error" ? "bg-danger-soft text-danger" : "bg-selected text-foreground",
       )}
     >
       {children}
@@ -118,10 +119,10 @@ export function Badge({
   tone?: "zinc" | "amber" | "emerald" | "red";
 }) {
   const tones = {
-    zinc: "bg-zinc-100 text-zinc-700",
-    amber: "bg-amber-100 text-amber-800",
-    emerald: "bg-emerald-100 text-emerald-800",
-    red: "bg-red-100 text-red-800",
+    zinc: "bg-surface-strong text-foreground-soft",
+    amber: "bg-warning-soft text-warning",
+    emerald: "bg-selected text-primary",
+    red: "bg-danger-soft text-danger",
   };
   return <span className={cx("rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>;
 }
@@ -138,8 +139,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-        {description && <p className="mt-1 text-sm text-zinc-600">{description}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
       {action}
     </div>
@@ -174,18 +175,18 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       aria-labelledby={`${title}-title`}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl p-0 shadow-xl backdrop:bg-zinc-900/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card p-0 shadow-xl backdrop:bg-overlay"
     >
       {open && (
         <div className="p-5">
           <div className="mb-4 flex items-start justify-between gap-4">
-            <h2 id={`${title}-title`} className="text-lg font-semibold text-zinc-900">
+            <h2 id={`${title}-title`} className="text-lg font-semibold text-foreground">
               {title}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="text-zinc-500 hover:text-zinc-800"
+              className="text-muted hover:text-foreground"
               aria-label="Fechar"
             >
               ✕
@@ -200,7 +201,7 @@ export function Dialog({
 
 export function Loading({ label = "Carregando…" }: { label?: string }) {
   return (
-    <p role="status" className="py-8 text-center text-sm text-zinc-500">
+    <p role="status" className="py-8 text-center text-sm text-muted">
       {label}
     </p>
   );

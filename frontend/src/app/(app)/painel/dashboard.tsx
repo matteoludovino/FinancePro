@@ -57,11 +57,11 @@ export function Dashboard() {
       <PageHeader
         title="Painel"
         action={
-          <div className="flex items-center rounded-lg border border-zinc-300 bg-white">
+          <div className="flex items-center rounded-control border border-border-strong bg-surface">
             <button
               type="button"
               aria-label="Mês anterior"
-              className="px-3 py-2 text-zinc-600"
+              className="px-3 py-2 text-muted"
               onClick={() => setMonth(addMonths(month, -1))}
             >
               ‹
@@ -70,7 +70,7 @@ export function Dashboard() {
             <button
               type="button"
               aria-label="Próximo mês"
-              className="px-3 py-2 text-zinc-600"
+              className="px-3 py-2 text-muted"
               onClick={() => setMonth(addMonths(month, 1))}
             >
               ›
@@ -79,7 +79,7 @@ export function Dashboard() {
         }
       />
       {o && (o.uncategorized > 0 || o.ai_pending > 0) && (
-        <div className="mb-4 flex flex-wrap gap-x-6 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+        <div className="mb-4 flex flex-wrap gap-x-6 gap-y-1 rounded-card border border-warning-border bg-warning-soft px-4 py-2 text-sm text-warning">
           {o.uncategorized > 0 && (
             <Link href="/lancamentos" className="hover:underline">
               {o.uncategorized} lançamento(s) sem categoria neste mês
@@ -119,31 +119,29 @@ export function Dashboard() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card>
-          <h2 className="mb-3 font-medium text-zinc-900">Entradas e saídas, últimos 12 meses</h2>
+          <h2 className="mb-3 font-medium text-foreground">Entradas e saídas, últimos 12 meses</h2>
           {flow.data ? <FlowChart data={flow.data} /> : <Loading />}
         </Card>
         <Card>
-          <h2 className="font-medium text-zinc-900">Parcelas por vir</h2>
-          <p className="mb-3 text-xs text-zinc-500">
-            Compras parceladas que ainda vão cair nos próximos meses.
-          </p>
+          <h2 className="font-medium text-foreground">Parcelas por vir</h2>
+          <p className="mb-3 text-xs text-muted">Compras parceladas que ainda vão cair nos próximos meses.</p>
           {commitments.data ? <CommitmentColumns data={commitments.data} /> : <Loading />}
         </Card>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 font-medium text-zinc-900">Gastos por categoria</h2>
+          <h2 className="mb-3 font-medium text-foreground">Gastos por categoria</h2>
           {categories.data?.length ? (
             <CategoryBars data={categories.data} />
           ) : (
-            <p className="text-sm text-zinc-500">Nenhum gasto neste mês.</p>
+            <p className="text-sm text-muted">Nenhum gasto neste mês.</p>
           )}
         </Card>
         <Card>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-medium text-zinc-900">Orçamento</h2>
-            <Link href="/orcamento" className="text-sm text-emerald-700 hover:underline">
+            <h2 className="font-medium text-foreground">Orçamento</h2>
+            <Link href="/orcamento" className="text-sm text-primary hover:underline">
               Definir limites
             </Link>
           </div>
@@ -159,7 +157,7 @@ export function Dashboard() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted">
               Nenhum limite definido. Comece pelas categorias em que você mais gasta.
             </p>
           )}
@@ -167,12 +165,12 @@ export function Dashboard() {
       </div>
 
       <Card className="mt-6">
-        <h2 className="mb-3 font-medium text-zinc-900">Onde mais saiu dinheiro</h2>
-        <ol className="divide-y divide-zinc-100 text-sm">
+        <h2 className="mb-3 font-medium text-foreground">Onde mais saiu dinheiro</h2>
+        <ol className="divide-y divide-border-soft text-sm">
           {merchants.data?.map((m) => (
             <li key={m.merchant} className="flex items-baseline justify-between gap-3 py-2">
-              <span className="truncate text-zinc-700">
-                {m.merchant} <span className="text-xs text-zinc-400">· {m.count}×</span>
+              <span className="truncate text-foreground-soft">
+                {m.merchant} <span className="text-xs text-subtle">· {m.count}×</span>
               </span>
               <span className="font-medium tabular-nums">{formatCents(m.total_cents)}</span>
             </li>
@@ -188,16 +186,16 @@ function FirstSteps({ name, hasAccounts }: { name?: string; hasAccounts: boolean
     <>
       <PageHeader title={`Olá, ${name ?? ""}`} description="Vamos organizar as suas finanças." />
       <Card className="space-y-3">
-        <h2 className="font-medium text-zinc-900">Primeiros passos</h2>
-        <ol className="list-decimal space-y-2 pl-5 text-sm text-zinc-700">
-          <li className={hasAccounts ? "text-zinc-400 line-through" : undefined}>
-            <Link href="/contas" className="text-emerald-700 hover:underline">
+        <h2 className="font-medium text-foreground">Primeiros passos</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm text-foreground-soft">
+          <li className={hasAccounts ? "text-subtle line-through" : undefined}>
+            <Link href="/contas" className="text-primary hover:underline">
               Cadastre suas contas
             </Link>{" "}
             — a conta corrente, o cartão de crédito e onde mais o seu dinheiro estiver.
           </li>
           <li>
-            <Link href="/importar" className="text-emerald-700 hover:underline">
+            <Link href="/importar" className="text-primary hover:underline">
               Importe o extrato
             </Link>{" "}
             CSV que o seu banco exporta (ou um dos exemplos).

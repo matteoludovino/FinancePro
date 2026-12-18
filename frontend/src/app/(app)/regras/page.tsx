@@ -47,16 +47,16 @@ export default function RulesPage() {
         <div className="space-y-6">
           <Tester categories={categories.data} />
           {rules.data.length === 0 ? (
-            <Card className="text-center text-sm text-zinc-600">Nenhuma regra ainda.</Card>
+            <Card className="text-center text-sm text-muted">Nenhuma regra ainda.</Card>
           ) : (
-            <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
+            <ul className="divide-y divide-border rounded-card border border-border bg-surface">
               {rules.data.map((rule) => (
                 <li key={rule.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0 text-sm">
-                    <p className="text-zinc-900">
-                      Quando a descrição <span className="text-zinc-500">{MATCH_LABEL[rule.match_type]}</span>{" "}
-                      <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs">{rule.pattern}</code> →{" "}
-                      <span className="font-medium">{outcome(rule, categories.data)}</span>
+                    <p className="text-foreground">
+                      Quando a descrição <span className="text-muted">{MATCH_LABEL[rule.match_type]}</span>{" "}
+                      <code className="rounded bg-surface-strong px-1.5 py-0.5 text-xs">{rule.pattern}</code>{" "}
+                      → <span className="font-medium">{outcome(rule, categories.data)}</span>
                     </p>
                     <Conditions rule={rule} accounts={accounts.data} />
                   </div>
@@ -95,7 +95,7 @@ function Conditions({ rule, accounts }: { rule: Rule; accounts: Account[] }) {
   if (rule.account_id !== null) parts.push(`só em ${accounts.find((a) => a.id === rule.account_id)?.name}`);
   if (rule.min_cents !== null) parts.push(`a partir de ${formatCents(rule.min_cents)}`);
   if (rule.max_cents !== null) parts.push(`até ${formatCents(rule.max_cents)}`);
-  return parts.length ? <p className="mt-0.5 text-xs text-zinc-500">{parts.join(" · ")}</p> : null;
+  return parts.length ? <p className="mt-0.5 text-xs text-muted">{parts.join(" · ")}</p> : null;
 }
 
 function Tester({ categories }: { categories: Category[] }) {
@@ -109,8 +109,8 @@ function Tester({ categories }: { categories: Category[] }) {
   const decision = test.data;
   return (
     <Card>
-      <h2 className="font-medium text-zinc-900">Testar uma descrição</h2>
-      <p className="mt-1 text-sm text-zinc-600">Cole uma linha do extrato e veja o que acontece com ela.</p>
+      <h2 className="font-medium text-foreground">Testar uma descrição</h2>
+      <p className="mt-1 text-sm text-muted">Cole uma linha do extrato e veja o que acontece com ela.</p>
       <form
         className="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem_auto] sm:items-end"
         onSubmit={(event) => {
@@ -132,16 +132,16 @@ function Tester({ categories }: { categories: Category[] }) {
       </form>
       <Alert>{test.error && errorMessage(test.error)}</Alert>
       {decision && (
-        <dl className="mt-4 grid gap-1 rounded-lg bg-zinc-50 p-3 text-sm sm:grid-cols-[9rem_1fr]">
-          <dt className="text-zinc-500">Estabelecimento</dt>
+        <dl className="mt-4 grid gap-1 rounded-control bg-surface-muted p-3 text-sm sm:grid-cols-[9rem_1fr]">
+          <dt className="text-muted">Estabelecimento</dt>
           <dd className="font-medium">{decision.merchant}</dd>
-          <dt className="text-zinc-500">Resultado</dt>
+          <dt className="text-muted">Resultado</dt>
           <dd className="font-medium">
             {decision.kind === "regular" && decision.category_id === null
               ? "Sem categoria (a IA vai sugerir uma)"
               : outcome({ sets_kind: decision.kind, category_id: decision.category_id }, categories)}
           </dd>
-          <dt className="text-zinc-500">Por quê</dt>
+          <dt className="text-muted">Por quê</dt>
           <dd>
             {decision.source === "rule"
               ? "Uma regra sua."

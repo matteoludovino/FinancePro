@@ -99,7 +99,7 @@ export function RuleForm({
           )}
         </Field>
       </div>
-      <p className="-mt-2 text-xs text-zinc-500">{MATCH_TYPES.find((m) => m.value === match)?.hint}</p>
+      <p className="-mt-2 text-xs text-muted">{MATCH_TYPES.find((m) => m.value === match)?.hint}</p>
       <Field label="Então é">
         {(props) => (
           <Select {...props} value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
@@ -125,10 +125,10 @@ export function RuleForm({
         </Field>
       )}
       <details
-        className="rounded-lg border border-zinc-200 px-3 py-2"
+        className="rounded-control border border-border px-3 py-2"
         open={Boolean(rule?.account_id || rule?.min_cents || rule?.max_cents)}
       >
-        <summary className="cursor-pointer text-sm text-zinc-700">Restringir (opcional)</summary>
+        <summary className="cursor-pointer text-sm text-foreground-soft">Restringir (opcional)</summary>
         <div className="mt-3 space-y-3">
           <Field label="Só nesta conta">
             {(props) => (
@@ -175,7 +175,7 @@ export function RuleForm({
         {rule ? (
           <Button
             variant="ghost"
-            className="px-2 text-red-700"
+            className="px-2 text-danger"
             busy={remove.isPending}
             onClick={() => remove.mutate()}
           >

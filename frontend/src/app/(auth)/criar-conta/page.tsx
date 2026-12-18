@@ -30,7 +30,7 @@ export default function SignupPage() {
         signup.mutate(formValues(event.currentTarget));
       }}
     >
-      <h1 className="text-xl font-semibold text-zinc-900">Criar conta</h1>
+      <h1 className="text-xl font-semibold text-foreground">Criar conta</h1>
       <Field label="Nome" error={fieldError(signup.error, "name")}>
         {(props) => (
           <Input {...props} name="name" autoComplete="given-name" required autoFocus maxLength={80} />
@@ -55,9 +55,9 @@ export default function SignupPage() {
       <Button type="submit" busy={signup.isPending} className="w-full">
         Criar conta
       </Button>
-      <p className="text-center text-sm text-zinc-600">
+      <p className="text-center text-sm text-muted">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-medium text-emerald-700 hover:underline">
+        <Link href="/entrar" className="font-medium text-primary hover:underline">
           Entrar
         </Link>
       </p>

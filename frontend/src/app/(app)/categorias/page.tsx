@@ -39,7 +39,7 @@ export default function CategoriesPage() {
           {(["expense", "income"] as const).map((type) => (
             <section key={type} aria-labelledby={`${type}-title`}>
               <div className="mb-3 flex items-center justify-between">
-                <h2 id={`${type}-title`} className="text-lg font-semibold text-zinc-900">
+                <h2 id={`${type}-title`} className="text-lg font-semibold text-foreground">
                   {type === "expense" ? "Gastos" : "Receitas"}
                 </h2>
                 <Button variant="secondary" onClick={() => setEditing({ mode: "new", type, parent: null })}>
@@ -53,7 +53,7 @@ export default function CategoriesPage() {
                       <div className="flex items-center justify-between gap-2">
                         <button
                           type="button"
-                          className="font-medium text-zinc-900 hover:underline"
+                          className="font-medium text-foreground hover:underline"
                           onClick={() => setEditing({ mode: "edit", category: parent })}
                         >
                           {parent.name}
@@ -66,10 +66,10 @@ export default function CategoriesPage() {
                             <button
                               type="button"
                               onClick={() => setEditing({ mode: "edit", category: child })}
-                              className={`rounded-full border px-3 py-1 text-xs hover:border-emerald-600 ${
+                              className={`rounded-full border px-3 py-1 text-xs hover:border-primary ${
                                 child.is_archived
-                                  ? "border-dashed text-zinc-400"
-                                  : "border-zinc-300 text-zinc-700"
+                                  ? "border-dashed text-subtle"
+                                  : "border-border-strong text-foreground-soft"
                               }`}
                             >
                               {child.name}
@@ -80,7 +80,7 @@ export default function CategoriesPage() {
                           <button
                             type="button"
                             onClick={() => setEditing({ mode: "new", type, parent })}
-                            className="rounded-full px-3 py-1 text-xs text-emerald-700 hover:bg-emerald-50"
+                            className="rounded-full px-3 py-1 text-xs text-primary hover:bg-selected"
                           >
                             + subcategoria
                           </button>
@@ -177,7 +177,7 @@ function CategoryForm({ editing, onDone }: { editing: Editing; onDone: () => voi
               >
                 {category.is_archived ? "Desarquivar" : "Arquivar"}
               </Button>
-              <Button variant="ghost" className="px-2 text-red-700" onClick={() => setConfirmDelete(true)}>
+              <Button variant="ghost" className="px-2 text-danger" onClick={() => setConfirmDelete(true)}>
                 Excluir
               </Button>
             </span>

@@ -64,9 +64,9 @@ export function MappingEditor({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-lg border border-zinc-200">
+      <div className="overflow-x-auto rounded-control border border-border">
         <table className="w-full text-left text-xs">
-          <thead className="bg-zinc-50 text-zinc-500">
+          <thead className="bg-surface-muted text-muted">
             <tr>
               {header.map((name, index) => (
                 <th key={index} className="px-3 py-2 font-medium whitespace-nowrap">
@@ -77,9 +77,12 @@ export function MappingEditor({
           </thead>
           <tbody>
             {sample.map((row, i) => (
-              <tr key={i} className="border-t border-zinc-100">
+              <tr key={i} className="border-t border-border-soft">
                 {row.map((cell, j) => (
-                  <td key={j} className="max-w-56 truncate px-3 py-1.5 whitespace-nowrap text-zinc-700">
+                  <td
+                    key={j}
+                    className="max-w-56 truncate px-3 py-1.5 whitespace-nowrap text-foreground-soft"
+                  >
                     {cell}
                   </td>
                 ))}
@@ -163,7 +166,7 @@ export function MappingEditor({
           {(props) => column(props, draft.external_id, (v) => set({ external_id: v }), true)}
         </Field>
       </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-700">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground-soft">
         <label className="inline-flex items-center gap-2">
           <input
             type="checkbox"

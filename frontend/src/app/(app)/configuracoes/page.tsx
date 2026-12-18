@@ -15,17 +15,17 @@ export default function SettingsPage() {
       <PageHeader title="Configurações" />
       <div className="space-y-6">
         <Card>
-          <h2 className="font-medium text-zinc-900">Seus dados</h2>
+          <h2 className="font-medium text-foreground">Seus dados</h2>
           <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-[8rem_1fr]">
-            <dt className="text-zinc-500">Nome</dt>
+            <dt className="text-muted">Nome</dt>
             <dd>{me.data?.name}</dd>
-            <dt className="text-zinc-500">E-mail</dt>
+            <dt className="text-muted">E-mail</dt>
             <dd>{me.data?.email}</dd>
           </dl>
         </Card>
-        <Card className="border-red-200">
-          <h2 className="font-medium text-zinc-900">Excluir conta</h2>
-          <p className="mt-1 text-sm text-zinc-600">
+        <Card className="border-danger-border">
+          <h2 className="font-medium text-foreground">Excluir conta</h2>
+          <p className="mt-1 text-sm text-muted">
             Apaga você e tudo o que é seu: contas, lançamentos, regras e orçamentos. Não dá para desfazer.
           </p>
           <Button variant="danger" className="mt-4" onClick={() => setConfirming(true)}>

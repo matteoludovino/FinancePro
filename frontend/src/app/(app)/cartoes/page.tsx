@@ -45,9 +45,9 @@ export default function CardsPage() {
         }
       />
       {cardId === null ? (
-        <Card className="text-sm text-zinc-600">
+        <Card className="text-sm text-muted">
           Nenhum cartão cadastrado.{" "}
-          <Link href="/contas" className="font-medium text-emerald-700 hover:underline">
+          <Link href="/contas" className="font-medium text-primary hover:underline">
             Cadastre um em Contas
           </Link>
           .
@@ -69,21 +69,21 @@ function Statements({ cardId }: { cardId: number }) {
   });
   if (statements.isPending) return <Loading />;
   if (!statements.data?.length) {
-    return <Card className="text-sm text-zinc-600">Importe o extrato do cartão para ver as faturas.</Card>;
+    return <Card className="text-sm text-muted">Importe o extrato do cartão para ver as faturas.</Card>;
   }
   return (
     <section aria-labelledby="statements-title">
-      <h2 id="statements-title" className="mb-3 text-lg font-semibold text-zinc-900">
+      <h2 id="statements-title" className="mb-3 text-lg font-semibold text-foreground">
         Faturas
       </h2>
-      <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
+      <ul className="divide-y divide-border rounded-card border border-border bg-surface">
         {statements.data.map((s) => (
           <li key={s.month} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div>
-              <p className="font-medium text-zinc-900 first-letter:uppercase">
+              <p className="font-medium text-foreground first-letter:uppercase">
                 {monthLabel(s.month.slice(0, 7))}
               </p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-muted">
                 compras de {shortDate(s.opens)} a {shortDate(s.closes)} · vence {formatDate(s.due)}
               </p>
             </div>
@@ -91,7 +91,7 @@ function Statements({ cardId }: { cardId: number }) {
               <span className="text-right">
                 <span className="block font-medium tabular-nums">{formatCents(s.charges_cents)}</span>
                 {s.paid_cents > 0 && s.status !== "paid" && (
-                  <span className="block text-xs text-zinc-500">pago {formatCents(s.paid_cents)}</span>
+                  <span className="block text-xs text-muted">pago {formatCents(s.paid_cents)}</span>
                 )}
               </span>
               <Badge tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Badge>
@@ -114,17 +114,17 @@ function InstallmentList({ accounts }: { accounts: Account[] }) {
   return (
     <section aria-labelledby="installments-title">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <h2 id="installments-title" className="text-lg font-semibold text-zinc-900">
+        <h2 id="installments-title" className="text-lg font-semibold text-foreground">
           Parcelas em andamento
         </h2>
         {running.length > 0 && (
-          <p className="text-sm text-zinc-600">
-            Ainda vão cair <span className="font-medium text-zinc-900">{formatCents(-committed)}</span>
+          <p className="text-sm text-muted">
+            Ainda vão cair <span className="font-medium text-foreground">{formatCents(-committed)}</span>
           </p>
         )}
       </div>
       {running.length === 0 ? (
-        <Card className="text-sm text-zinc-600">Nenhuma compra parcelada em andamento.</Card>
+        <Card className="text-sm text-muted">Nenhuma compra parcelada em andamento.</Card>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {running.map((g) => {
@@ -134,18 +134,18 @@ function InstallmentList({ accounts }: { accounts: Account[] }) {
                 <Card>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-zinc-900">{g.merchant}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="truncate font-medium text-foreground">{g.merchant}</p>
+                      <p className="text-xs text-muted">
                         {accounts.find((a) => a.id === g.account_id)?.name} · {g.installments}×{" "}
                         {formatCents(-g.amount_cents)}
                       </p>
                     </div>
-                    <span className="text-sm whitespace-nowrap text-zinc-700 tabular-nums">
+                    <span className="text-sm whitespace-nowrap text-foreground-soft tabular-nums">
                       {g.paid}/{g.installments}
                     </span>
                   </div>
                   <div
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-100"
+                    className="mt-3 h-2 overflow-hidden rounded-full bg-surface-strong"
                     role="progressbar"
                     aria-label={`${g.paid} de ${g.installments} parcelas`}
                     aria-valuemin={0}
@@ -153,11 +153,11 @@ function InstallmentList({ accounts }: { accounts: Account[] }) {
                     aria-valuenow={g.paid}
                   >
                     <div
-                      className="h-full bg-emerald-600"
+                      className="h-full bg-inflow"
                       style={{ width: `${(g.paid / g.installments) * 100}%` }}
                     />
                   </div>
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-xs text-muted">
                     Faltam {g.future.length} · {formatCents(-left)} · última em{" "}
                     {monthLabel(g.future[g.future.length - 1].month.slice(0, 7))}
                   </p>

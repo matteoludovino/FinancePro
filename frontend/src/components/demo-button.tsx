@@ -33,7 +33,7 @@ export function DemoButton({ className }: { className?: string }) {
         Experimentar a demo
       </Button>
       {start.isPending && slow && (
-        <p role="status" className="text-sm text-zinc-500">
+        <p role="status" className="text-sm text-muted">
           Acordando o servidor e preparando seus dados de exemplo… pode levar até um minuto na primeira
           visita.
         </p>

@@ -27,13 +27,11 @@ export function StatTile({
   const delta = previous === undefined || previous === 0 ? null : (value - previous) / Math.abs(previous);
   const good = delta === null || goodWhen === undefined ? null : delta >= 0 === (goodWhen === "up");
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4">
-      <p className="text-sm text-zinc-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-zinc-900">{format(value)}</p>
+    <div className="rounded-card border border-border bg-surface p-4">
+      <p className="text-sm text-muted">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-foreground">{format(value)}</p>
       {delta !== null && (
-        <p
-          className={`mt-1 text-xs ${good === null ? "text-zinc-500" : good ? "text-[#006300]" : "text-red-700"}`}
-        >
+        <p className={`mt-1 text-xs ${good === null ? "text-muted" : good ? "text-primary" : "text-danger"}`}>
           <span aria-hidden>{delta >= 0 ? "▲" : "▼"}</span> {Math.abs(Math.round(delta * 100))}% vs. mês
           anterior
         </p>
@@ -49,7 +47,7 @@ export function FlowChart({ data }: { data: FlowMonth[] }) {
     <div>
       {table ? (
         <table className="w-full text-sm">
-          <thead className="text-xs text-zinc-500">
+          <thead className="text-xs text-muted">
             <tr>
               <th className="py-1 text-left font-medium">Mês</th>
               <th className="py-1 text-right font-medium">Entradas</th>
@@ -58,7 +56,7 @@ export function FlowChart({ data }: { data: FlowMonth[] }) {
           </thead>
           <tbody className="tabular-nums">
             {rows.map((m) => (
-              <tr key={m.month} className="border-t border-zinc-100">
+              <tr key={m.month} className="border-t border-border-soft">
                 <td className="py-1">{m.label}</td>
                 <td className="py-1 text-right">{formatCents(m.income_cents)}</td>
                 <td className="py-1 text-right">{formatCents(m.expense_cents)}</td>
@@ -92,7 +90,15 @@ export function FlowChart({ data }: { data: FlowMonth[] }) {
                 stroke="var(--chart-axis)"
               />
               <Tooltip
-                cursor={{ fill: "rgba(11,11,11,0.04)" }}
+                cursor={{ fill: "var(--chart-cursor)" }}
+                contentStyle={{
+                  background: "var(--surface)",
+                  border: "1px solid var(--border)",
+                  borderRadius: 10,
+                  color: "var(--foreground)",
+                }}
+                // Values in ink, not in the series color (terracotta is too light for text).
+                itemStyle={{ color: "var(--foreground)" }}
                 formatter={(value) => formatCents(Number(value))}
                 labelClassName="font-medium"
               />
@@ -101,7 +107,7 @@ export function FlowChart({ data }: { data: FlowMonth[] }) {
                 iconSize={10}
                 wrapperStyle={{ fontSize: 12 }}
                 // Legend text stays in neutral ink; the swatch carries the series color.
-                formatter={(value) => <span className="text-zinc-700">{value}</span>}
+                formatter={(value) => <span className="text-foreground-soft">{value}</span>}
               />
               <Bar
                 dataKey="income_cents"
@@ -124,7 +130,7 @@ export function FlowChart({ data }: { data: FlowMonth[] }) {
       <button
         type="button"
         onClick={() => setTable((t) => !t)}
-        className="mt-2 text-xs text-zinc-500 hover:text-zinc-900"
+        className="mt-2 text-xs text-muted hover:text-foreground"
       >
         {table ? "Ver gráfico" : "Ver em tabela"}
       </button>
@@ -159,7 +165,7 @@ export function CategoryBars({ data }: { data: CategoryTotal[] }) {
               />
             </button>
             {expanded && (
-              <ul className="mt-2 space-y-2 border-l border-zinc-200 pl-4">
+              <ul className="mt-2 space-y-2 border-l border-border pl-4">
                 {category.children.map((child) => (
                   <li key={child.category_id ?? child.name}>
                     <Meter label={child.name} value={child.total_cents} max={max} small />
@@ -192,18 +198,20 @@ function Meter({
   return (
     <div>
       <div className={`flex items-baseline justify-between gap-3 ${small ? "text-xs" : "text-sm"}`}>
-        <span className="truncate text-zinc-700">
-          {chevron && <span className="mr-1 text-zinc-400">{chevron}</span>}
+        <span className="truncate text-foreground-soft">
+          {chevron && <span className="mr-1 text-subtle">{chevron}</span>}
           {label}
         </span>
-        <span className="font-medium whitespace-nowrap text-zinc-900 tabular-nums">{formatCents(value)}</span>
+        <span className="font-medium whitespace-nowrap text-foreground tabular-nums">
+          {formatCents(value)}
+        </span>
       </div>
       <div className={`mt-1 overflow-hidden rounded-r ${small ? "h-1.5" : "h-2"}`}>
         <div
           className="h-full rounded-r-[4px]"
           style={{
             width: `${Math.max((value / max) * 100, 1)}%`,
-            background: muted ? "var(--chart-axis)" : "var(--series-1)",
+            background: muted ? "var(--chart-muted)" : "var(--series-1)",
           }}
         />
       </div>
@@ -212,9 +220,9 @@ function Meter({
 }
 
 const BUDGET_STATUS = {
-  ok: { label: "dentro", icon: "✓", color: "text-[#006300]" },
-  warning: { label: "atenção", icon: "!", color: "text-amber-700" },
-  over: { label: "estourou", icon: "✕", color: "text-red-700" },
+  ok: { label: "dentro", icon: "✓", color: "text-primary" },
+  warning: { label: "atenção", icon: "!", color: "text-warning" },
+  over: { label: "estourou", icon: "✕", color: "text-danger" },
 } as const;
 
 /** Spent (solid) plus committed installments (soft) against the limit (the full track). */
@@ -225,12 +233,12 @@ export function BudgetMeter({ budget, name }: { budget: BudgetStatus; name: stri
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="truncate text-zinc-700">{name}</span>
+        <span className="truncate text-foreground-soft">{name}</span>
         <span className={`text-xs font-medium whitespace-nowrap ${status.color}`}>
           <span aria-hidden>{status.icon}</span> {status.label}
         </span>
       </div>
-      <div className="relative mt-1 flex h-2 gap-[2px] overflow-hidden rounded-full bg-zinc-100">
+      <div className="relative mt-1 flex h-2 gap-[2px] overflow-hidden rounded-full bg-surface-strong">
         <div className="h-full bg-[var(--series-1)]" style={{ width: `${(spent / scale) * 100}%` }} />
         {committed > 0 && (
           <div
@@ -240,13 +248,13 @@ export function BudgetMeter({ budget, name }: { budget: BudgetStatus; name: stri
         )}
         {scale > limit && (
           <div
-            className="absolute inset-y-0 w-0.5 bg-zinc-900"
+            className="absolute inset-y-0 w-0.5 bg-foreground"
             style={{ left: `${(limit / scale) * 100}%` }}
             aria-hidden
           />
         )}
       </div>
-      <p className="mt-1 text-xs text-zinc-500 tabular-nums">
+      <p className="mt-1 text-xs text-muted tabular-nums">
         {formatCents(spent)} gastos
         {committed > 0 && ` + ${formatCents(committed)} em parcelas`} de {formatCents(limit)}
       </p>
@@ -258,14 +266,14 @@ export function BudgetMeter({ budget, name }: { budget: BudgetStatus; name: stri
 export function CommitmentColumns({ data }: { data: Commitment[] }) {
   const max = Math.max(...data.map((c) => c.amount_cents), 1);
   if (data.every((c) => c.amount_cents === 0)) {
-    return <p className="text-sm text-zinc-500">Nenhuma parcela por vir.</p>;
+    return <p className="text-sm text-muted">Nenhuma parcela por vir.</p>;
   }
   return (
     <ol className="flex h-40 items-end gap-2">
       {data.map((c, i) => (
         <li key={c.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
           {/* Labels only where the story is: next month and the last one shown. The rest is one hover away. */}
-          <span className="text-[11px] text-zinc-600 tabular-nums">
+          <span className="text-[11px] text-muted tabular-nums">
             {c.amount_cents && (i === 0 || i === data.length - 1) ? formatRounded(c.amount_cents) : "\u00a0"}
           </span>
           <div
@@ -273,7 +281,7 @@ export function CommitmentColumns({ data }: { data: Commitment[] }) {
             style={{ height: `${(c.amount_cents / max) * 75}%` }}
             title={`${shortMonth(c.month)}: ${formatCents(c.amount_cents)}`}
           />
-          <span className="text-xs text-zinc-500">{shortMonth(c.month)}</span>
+          <span className="text-xs text-muted">{shortMonth(c.month)}</span>
         </li>
       ))}
     </ol>

@@ -36,7 +36,7 @@ export default function AccountsPage() {
       ) : accounts.isError ? (
         <Alert>{errorMessage(accounts.error)}</Alert>
       ) : accounts.data.length === 0 ? (
-        <Card className="text-center text-sm text-zinc-600">
+        <Card className="text-center text-sm text-muted">
           Nenhuma conta ainda. Comece pela conta corrente e pelo cartão de crédito.
         </Card>
       ) : (
@@ -46,13 +46,13 @@ export default function AccountsPage() {
               <Card className={account.is_archived ? "opacity-60" : undefined}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-zinc-900">{account.name}</p>
-                    <p className="text-sm text-zinc-500">
+                    <p className="truncate font-medium text-foreground">{account.name}</p>
+                    <p className="text-sm text-muted">
                       {ACCOUNT_KIND_LABEL[account.kind]}
                       {account.institution && ` · ${account.institution}`}
                     </p>
                     {account.kind === "credit_card" && (
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-muted">
                         Fecha dia {account.closing_day} · vence dia {account.due_day}
                       </p>
                     )}
@@ -128,7 +128,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
       }}
     >
       {account ? (
-        <p className="text-sm text-zinc-600">{ACCOUNT_KIND_LABEL[account.kind]}</p>
+        <p className="text-sm text-muted">{ACCOUNT_KIND_LABEL[account.kind]}</p>
       ) : (
         <Field label="Tipo" hint={hint}>
           {(props) => (
@@ -215,7 +215,7 @@ function AccountForm({ account, onDone }: { account: Account | null; onDone: () 
               >
                 {account.is_archived ? "Desarquivar" : "Arquivar"}
               </Button>
-              <Button variant="ghost" className="px-2 text-red-700" onClick={() => setConfirmDelete(true)}>
+              <Button variant="ghost" className="px-2 text-danger" onClick={() => setConfirmDelete(true)}>
                 Excluir
               </Button>
             </span>

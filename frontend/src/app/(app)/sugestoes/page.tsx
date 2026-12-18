@@ -54,7 +54,7 @@ export default function SuggestionsPage() {
         description="Para o que as suas regras e os estabelecimentos conhecidos não categorizaram. Nada muda até você aceitar."
       />
       <Card className="mb-6 space-y-3">
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-muted">
           {status.data && !status.data.enabled
             ? "A IA não está ligada neste servidor: só respostas que ela já deu para estes estabelecimentos são usadas."
             : "A IA recebe só o nome do estabelecimento e se o dinheiro entrou ou saiu: nunca valores, datas, contas ou nomes de pessoas."}
@@ -63,9 +63,9 @@ export default function SuggestionsPage() {
           <Button busy={ask.isPending} onClick={() => ask.mutate()}>
             Pedir sugestões
           </Button>
-          {progress && <span className="text-sm text-zinc-600">{progress}</span>}
+          {progress && <span className="text-sm text-muted">{progress}</span>}
           {status.data?.enabled && (
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-muted">
               Uso hoje: {Math.round((status.data.used_today / status.data.daily_limit) * 100)}% do limite
               diário
             </span>
@@ -84,7 +84,7 @@ export default function SuggestionsPage() {
       {groups.isPending ? (
         <Loading />
       ) : groups.data?.length === 0 ? (
-        <Card className="text-center text-sm text-zinc-600">Nenhuma sugestão esperando por você.</Card>
+        <Card className="text-center text-sm text-muted">Nenhuma sugestão esperando por você.</Card>
       ) : (
         <>
           {highConfidence.length > 1 && <AcceptAll groups={highConfidence} />}
@@ -129,11 +129,11 @@ function SuggestionRow({ group }: { group: AiGroup }) {
     <li>
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 font-medium text-zinc-900">
+          <p className="flex items-center gap-2 font-medium text-foreground">
             <span className="truncate">{group.merchant}</span>
             <Badge tone={CONFIDENCE[group.confidence].tone}>{CONFIDENCE[group.confidence].label}</Badge>
           </p>
-          <p className="truncate text-xs text-zinc-500">
+          <p className="truncate text-xs text-muted">
             {count} lançamento{count === 1 ? "" : "s"} · {formatCents(group.total_cents)} · {group.example}
           </p>
         </div>
@@ -145,7 +145,7 @@ function SuggestionRow({ group }: { group: AiGroup }) {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           />
-          <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600">
+          <label className="inline-flex items-center gap-1.5 text-xs text-muted">
             <input type="checkbox" checked={rule} onChange={(e) => setRule(e.target.checked)} />
             criar regra
           </label>

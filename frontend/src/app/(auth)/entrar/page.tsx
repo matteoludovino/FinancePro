@@ -31,7 +31,7 @@ function LoginForm() {
         login.mutate(formValues(event.currentTarget));
       }}
     >
-      <h1 className="text-xl font-semibold text-zinc-900">Entrar</h1>
+      <h1 className="text-xl font-semibold text-foreground">Entrar</h1>
       <Field label="E-mail" error={fieldError(login.error, "email")}>
         {(props) => <Input {...props} name="email" type="email" autoComplete="email" required autoFocus />}
       </Field>
@@ -45,13 +45,13 @@ function LoginForm() {
         Entrar
       </Button>
       {DEMO_MODE ? (
-        <div className="border-t border-zinc-200 pt-4">
+        <div className="border-t border-border pt-4">
           <DemoButton className="w-full" />
         </div>
       ) : (
-        <p className="text-center text-sm text-zinc-600">
+        <p className="text-center text-sm text-muted">
           Não tem conta?{" "}
-          <Link href="/criar-conta" className="font-medium text-emerald-700 hover:underline">
+          <Link href="/criar-conta" className="font-medium text-primary hover:underline">
             Criar conta
           </Link>
         </p>
