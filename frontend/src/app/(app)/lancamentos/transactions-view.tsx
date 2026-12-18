@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 import { CategorySelect } from "@/components/category-select";
 import { RuleForm } from "@/components/rule-form";
@@ -9,22 +10,17 @@ import { Alert, Badge, Button, Card, Dialog, Input, Loading, PageHeader, Select 
 import { api, errorMessage } from "@/lib/api";
 import { categoryLabel, useCategories } from "@/lib/categories";
 import { addMonths, currentMonth, monthLabel, shortDate } from "@/lib/dates";
+import { filtersFromUrl, type Filters } from "@/lib/filters";
 import { formatCents } from "@/lib/money";
 import type { Account, Category, Rule, Transaction, TransferPair } from "@/lib/types";
 
 const PAGE = 50;
 
-type Filters = { month: string; account: string; category: string; q: string };
-
 export function TransactionsView() {
   const accounts = useQuery({ queryKey: ["accounts"], queryFn: () => api.get<Account[]>("/accounts") });
   const categories = useCategories();
-  const [filters, setFilters] = useState<Filters>({
-    month: currentMonth(),
-    account: "",
-    category: "",
-    q: "",
-  });
+  const searchParams = useSearchParams();
+  const [filters, setFilters] = useState<Filters>(() => filtersFromUrl(searchParams, currentMonth()));
   const search = useDeferredValue(filters.q);
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<Set<number>>(new Set());

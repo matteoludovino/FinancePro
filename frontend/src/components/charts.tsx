@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { shortMonth } from "@/lib/dates";
 import { formatCents, formatCompact, formatRounded } from "@/lib/money";
@@ -10,28 +10,34 @@ import type { BudgetStatus, CategoryTotal, Commitment, FlowMonth } from "@/lib/t
 // surface gap between neighbours, recessive grid, a legend for two series, hover tooltips, and a table
 // view so nothing depends on color or hover alone.
 
+/** Income or spending for the month, with an arrow in its color and the change from last month. */
 export function StatTile({
   label,
   value,
   previous,
   goodWhen,
-  format = formatCents,
+  icon,
 }: {
   label: string;
   value: number;
   previous?: number;
   /** Whether a rise is good news ("up") or bad news ("down", e.g. spending). */
   goodWhen?: "up" | "down";
-  format?: (value: number) => string;
+  icon?: ReactNode;
 }) {
   const delta = previous === undefined || previous === 0 ? null : (value - previous) / Math.abs(previous);
   const good = delta === null || goodWhen === undefined ? null : delta >= 0 === (goodWhen === "up");
   return (
-    <div className="rounded-card border border-border bg-surface p-4">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-foreground">{format(value)}</p>
+    <div className="rounded-card border border-border bg-surface p-6">
+      {icon}
+      <p className="mt-3 text-sm font-medium text-muted">{label}</p>
+      <p className="mt-1 text-[26px] leading-tight font-semibold tracking-tight text-foreground">
+        {formatCents(value)}
+      </p>
       {delta !== null && (
-        <p className={`mt-1 text-xs ${good === null ? "text-muted" : good ? "text-primary" : "text-danger"}`}>
+        <p
+          className={`mt-2 text-xs font-medium ${good === null ? "text-muted" : good ? "text-primary" : "text-danger"}`}
+        >
           <span aria-hidden>{delta >= 0 ? "▲" : "▼"}</span> {Math.abs(Math.round(delta * 100))}% vs. mês
           anterior
         </p>
@@ -114,14 +120,14 @@ export function FlowChart({ data }: { data: FlowMonth[] }) {
                 name="Entradas"
                 fill="var(--series-1)"
                 radius={[4, 4, 0, 0]}
-                maxBarSize={20}
+                maxBarSize={28}
               />
               <Bar
                 dataKey="expense_cents"
                 name="Saídas"
                 fill="var(--series-2)"
                 radius={[4, 4, 0, 0]}
-                maxBarSize={20}
+                maxBarSize={28}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -262,26 +268,26 @@ export function BudgetMeter({ budget, name }: { budget: BudgetStatus; name: stri
   );
 }
 
-/** A handful of months: columns with the value on the cap, one hue, no legend (one series). */
-export function CommitmentColumns({ data }: { data: Commitment[] }) {
+/** Installments still to come, one row per month: the bar in one hue, the amount beside it. */
+export function CommitmentBars({ data }: { data: Commitment[] }) {
   const max = Math.max(...data.map((c) => c.amount_cents), 1);
   if (data.every((c) => c.amount_cents === 0)) {
     return <p className="text-sm text-muted">Nenhuma parcela por vir.</p>;
   }
   return (
-    <ol className="flex h-40 items-end gap-2">
-      {data.map((c, i) => (
-        <li key={c.month} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-          {/* Labels only where the story is: next month and the last one shown. The rest is one hover away. */}
-          <span className="text-[11px] text-muted tabular-nums">
-            {c.amount_cents && (i === 0 || i === data.length - 1) ? formatRounded(c.amount_cents) : "\u00a0"}
+    <ol className="space-y-3">
+      {data.map((c) => (
+        <li key={c.month} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 text-sm">
+          <span className="text-muted">{shortMonth(c.month)}</span>
+          <span className="h-2 overflow-hidden rounded-full bg-surface-strong" aria-hidden>
+            <span
+              className="block h-full rounded-full bg-[var(--series-1)]"
+              style={{ width: `${(c.amount_cents / max) * 100}%` }}
+            />
           </span>
-          <div
-            className="w-full max-w-6 rounded-t-[4px] bg-[var(--series-1)]"
-            style={{ height: `${(c.amount_cents / max) * 75}%` }}
-            title={`${shortMonth(c.month)}: ${formatCents(c.amount_cents)}`}
-          />
-          <span className="text-xs text-muted">{shortMonth(c.month)}</span>
+          <span className="min-w-20 text-right font-medium text-foreground">
+            {formatRounded(c.amount_cents)}
+          </span>
         </li>
       ))}
     </ol>
