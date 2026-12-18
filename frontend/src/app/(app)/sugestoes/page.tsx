@@ -8,8 +8,7 @@ import { api, errorMessage } from "@/lib/api";
 import { useCategories } from "@/lib/categories";
 import { formatCents } from "@/lib/money";
 import type { AiGroup, AiStatus } from "@/lib/types";
-
-const SUGGESTIONS = ["ai-suggestions"] as const;
+import { SUGGESTIONS } from "@/lib/ai";
 
 const CONFIDENCE: Record<AiGroup["confidence"], { label: string; tone: "emerald" | "amber" | "zinc" }> = {
   high: { label: "confiança alta", tone: "emerald" },

@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { DemoButton } from "@/components/demo-button";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { DEMO_MODE } from "@/lib/demo";
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 p-6">
-      <p className="text-sm font-semibold text-primary">FinancePro</p>
+      <ThemeToggle className="fixed top-4 right-4" />
+      <Logo className="h-9 w-auto self-start text-foreground" />
       <h1 className="text-4xl font-semibold tracking-tight text-foreground">
         Seu extrato vira um retrato claro de para onde vai o seu dinheiro.
       </h1>
